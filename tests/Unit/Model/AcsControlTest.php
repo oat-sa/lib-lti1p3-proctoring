@@ -67,6 +67,7 @@ class AcsControlTest extends TestCase
         $this->assertNull($this->subject->getIncidentSeverity());
         $this->assertNull($this->subject->getReasonCode());
         $this->assertNull($this->subject->getReasonMessage());
+        $this->assertEquals([], $this->subject->getCustom());
     }
 
     public function testSetResourceLink(): void
@@ -151,6 +152,13 @@ class AcsControlTest extends TestCase
         $this->assertEquals('message', $this->subject->getReasonMessage());
     }
 
+    public function testSetCustom(): void
+    {
+        $this->subject->setCustom(['flags' => ['unfocus_detected' => 0.11]]);
+
+        $this->assertEquals(['flags' => ['unfocus_detected' => 0.11]], $this->subject->getCustom());
+    }
+
     public function testJsonSerialize(): void
     {
         $this->subject
@@ -178,6 +186,7 @@ class AcsControlTest extends TestCase
                 'incident_severity' => 0.5,
                 'reason_code' => 'code',
                 'reason_msg' => 'message',
+                'custom' => new \stdClass(),
             ],
             $this->subject->jsonSerialize()
         );

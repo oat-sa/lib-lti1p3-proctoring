@@ -1,6 +1,12 @@
 CHANGELOG
 =========
 
+0.5.0
+-----
+
+* Added optional `custom` payload to ACS control model, factory and serialization
+* **Breaking change:** `AcsControlInterface` requires `getCustom()` and `setCustom()` — update concrete implementations before bumping
+
 0.4.0
 -----
 

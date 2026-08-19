@@ -98,6 +98,12 @@ class AcsControlFactory implements AcsControlFactoryInterface
             $extraTime = isset($data['extra_time']) ? (int)$data['extra_time'] : null;
             $incidentSeverity = isset($data['incident_severity']) ? (float)$data['incident_severity'] : null;
 
+            $custom = $data['custom'] ?? [];
+
+            if (!is_array($custom)) {
+                throw new InvalidArgumentException('Invalid custom');
+            }
+
             return new AcsControl(
                 $resourceLink,
                 $userIdentifier,
@@ -108,7 +114,8 @@ class AcsControlFactory implements AcsControlFactoryInterface
                 $extraTime,
                 $incidentSeverity,
                 $data['reason_code'] ?? null,
-                $data['reason_msg'] ?? null
+                $data['reason_msg'] ?? null,
+                $custom
             );
         } catch (Throwable $exception) {
             throw new LtiException(

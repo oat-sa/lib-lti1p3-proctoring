@@ -81,6 +81,7 @@ class AcsControlSerializerTest extends TestCase
                 'attempt_number' => 1,
                 'action' => AcsControlInterface::ACTION_UPDATE,
                 'incident_time' => $this->time->format(DATE_ATOM),
+                'custom' => [],
             ],
             json_decode($this->subject->serialize($this->control), true)
         );
@@ -113,6 +114,48 @@ class AcsControlSerializerTest extends TestCase
                 'incident_severity' => 0.5,
                 'reason_code' => 'code',
                 'reason_msg' => 'message',
+                'custom' => [],
+            ],
+            json_decode($this->subject->serialize($this->control), true)
+        );
+    }
+
+    public function testCompleteControlSerializeWithCustomSuccess(): void
+    {
+        $custom = [
+            'flags' => [
+                'unfocus_detected' => '0.11',
+                'clipboard_detected' => '0.05',
+            ],
+        ];
+
+        $this->control
+            ->setIssuerIdentifier('issuerIdentifier')
+            ->setExtraTime(10)
+            ->setIncidentSeverity(0.5)
+            ->setReasonCode('code')
+            ->setReasonMessage('message')
+            ->setCustom($custom);
+
+        $this->assertEquals(
+            [
+                'user' => [
+                    'iss' => 'issuerIdentifier',
+                    'sub' => 'userIdentifier',
+                ],
+                'resource_link' => [
+                    'id' => 'resourceLinkIdentifier',
+                    'title' => 'resourceLinkTitle',
+                    'description' => 'resourceLinkDescription',
+                ],
+                'attempt_number' => 1,
+                'action' => AcsControlInterface::ACTION_UPDATE,
+                'incident_time' => $this->time->format(DATE_ATOM),
+                'extra_time' => 10,
+                'incident_severity' => 0.5,
+                'reason_code' => 'code',
+                'reason_msg' => 'message',
+                'custom' => $custom,
             ],
             json_decode($this->subject->serialize($this->control), true)
         );
@@ -136,7 +179,7 @@ class AcsControlSerializerTest extends TestCase
         ];
 
         $this->assertEquals(
-            $data,
+            $data + ['custom' => new \stdClass()],
             $this->subject->deserialize(json_encode($data))->jsonSerialize()
         );
     }
@@ -163,8 +206,46 @@ class AcsControlSerializerTest extends TestCase
         ];
 
         $this->assertEquals(
-            $data,
+            $data + ['custom' => new \stdClass()],
             $this->subject->deserialize(json_encode($data))->jsonSerialize()
+        );
+    }
+
+    public function testCompleteControlDeserializeWithCustomSuccess(): void
+    {
+        $custom = [
+            'flags' => [
+                'unfocus_detected' => '0.11',
+                'clipboard_detected' => '0.05',
+            ],
+        ];
+
+        $data = [
+            'user' => [
+                'iss' => 'issuerIdentifier',
+                'sub' => 'userIdentifier',
+            ],
+            'resource_link' => [
+                'id' => 'resourceLinkIdentifier',
+                'title' => 'resourceLinkTitle',
+                'description' => 'resourceLinkDescription',
+            ],
+            'attempt_number' => 1,
+            'action' => AcsControlInterface::ACTION_UPDATE,
+            'incident_time' => $this->time->format(DATE_ATOM),
+            'extra_time' => 10,
+            'incident_severity' => 0.5,
+            'reason_code' => 'code',
+            'reason_msg' => 'message',
+            'custom' => $custom,
+        ];
+
+        $control = $this->subject->deserialize(json_encode($data));
+
+        $this->assertEquals($custom, $control->getCustom());
+        $this->assertEquals(
+            $data,
+            json_decode($this->subject->serialize($control), true)
         );
     }
 

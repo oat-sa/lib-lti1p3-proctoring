@@ -61,6 +61,9 @@ class AcsControl implements AcsControlInterface
     /** @var string|null */
     private $reasonMessage;
 
+    /** @var array */
+    private $custom = [];
+
     public function __construct(
         LtiResourceLinkInterface $resourceLink,
         string $userIdentifier,
@@ -71,7 +74,8 @@ class AcsControl implements AcsControlInterface
         ?int $extraTime = null,
         ?float $incidentSeverity = null,
         ?string $reasonCode = null,
-        ?string $reasonMessage = null
+        ?string $reasonMessage = null,
+        array $custom = []
     ) {
         $this->setAction($action);
 
@@ -84,6 +88,7 @@ class AcsControl implements AcsControlInterface
         $this->incidentSeverity = $incidentSeverity;
         $this->reasonCode = $reasonCode;
         $this->reasonMessage = $reasonMessage;
+        $this->custom = $custom;
     }
 
     public function getResourceLink(): LtiResourceLinkInterface
@@ -213,6 +218,18 @@ class AcsControl implements AcsControlInterface
         return $this;
     }
 
+    public function getCustom(): array
+    {
+        return $this->custom;
+    }
+
+    public function setCustom(array $custom): AcsControlInterface
+    {
+        $this->custom = $custom;
+
+        return $this;
+    }
+
     public function jsonSerialize(): array
     {
         $incidentTime = $this->incidentTime
@@ -237,6 +254,7 @@ class AcsControl implements AcsControlInterface
                 'incident_severity' => $this->incidentSeverity,
                 'reason_code' => $this->reasonCode,
                 'reason_msg' => $this->reasonMessage,
+                'custom' => (object)$this->custom,
             ],
             static function ($element) {
                 return $element !== null;

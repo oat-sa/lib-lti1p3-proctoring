@@ -88,4 +88,8 @@ interface AcsControlInterface extends JsonSerializable
     public function getReasonMessage(): ?string;
 
     public function setReasonMessage(?string $reasonMessage): AcsControlInterface;
+
+    public function getCustom(): array;
+
+    public function setCustom(array $custom): AcsControlInterface;
 }
